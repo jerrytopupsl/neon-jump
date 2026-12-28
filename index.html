@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Neon Jump 🟦</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0b0620;color:#fff;font-family:sans-serif;text-align:center;overflow:hidden}
+h2{padding:10px;color:#22d3ee;text-shadow:0 0 12px #22d3ee}
+canvas{background:linear-gradient(#1e1b4b,#0b0620);border:2px solid #a855f7;border-radius:14px;max-width:97vw;touch-action:none}
+#s{font-size:26px;font-weight:bold}
+button{background:#22c55e;color:#fff;border:0;padding:12px 30px;font-size:18px;border-radius:30px;font-weight:bold;margin:8px}
+a{color:#ffd700;display:block}
+</style></head><body>
+<h2>🟦 NEON JUMP</h2><div id="s">Score: 0</div>
+<canvas id="c" width="380" height="420"></canvas><br>
+<button onclick="start()">▶ PLAY</button>
+<a href="https://jerrytopupsl.netlify.app">💎 Diamond Top Up මෙතනින්</a>
+<script>
+let c=document.getElementById('c'),x=c.getContext('2d'),y,vy,obs,score,alive=false,speed,best=+localStorage.best||0,rot;
+function start(){y=330;vy=0;obs=[];score=0;speed=4.5;rot=0;alive=true;loop()}
+function jump(){if(alive&&y>=330)vy=-13}
+c.addEventListener('pointerdown',jump);
+addEventListener('keydown',e=>{if(e.code=='Space')jump()});
+let t=0;
+function loop(){
+ if(!alive)return;t++;
+ vy+=0.7;y+=vy;if(y>330){y=330;vy=0;rot=0}else rot+=0.12;
+ if(t%85==0)obs.push({x:390,w:28,h:35+Math.random()*35});
+ x.clearRect(0,0,380,420);
+ x.strokeStyle='#a855f7';x.lineWidth=3;x.beginPath();x.moveTo(0,365);x.lineTo(380,365);x.stroke();
+ x.save();x.translate(68,y+17);x.rotate(rot);
+ x.fillStyle='#22d3ee';x.shadowColor='#22d3ee';x.shadowBlur=18;x.fillRect(-17,-17,34,34);
+ x.fillStyle='#0b0620';x.fillRect(-9,-9,7,7);x.fillRect(4,-9,7,7);x.fillRect(-7,5,14,4);x.restore();
+ obs.forEach(o=>{
+  o.x-=speed;
+  x.fillStyle='#f43f5e';x.shadowColor='#f43f5e';x.shadowBlur=14;
+  x.beginPath();x.moveTo(o.x,365);x.lineTo(o.x+o.w/2,365-o.h);x.lineTo(o.x+o.w,365);x.fill();x.shadowBlur=0;
+  if(o.x<82&&o.x+o.w>54&&y+34>365-o.h+8)die();
+  if(!o.p&&o.x<40){o.p=1;score++;speed+=0.12;document.getElementById('s').textContent='Score: '+score}
+ });
+ obs=obs.filter(o=>o.x>-40);
+ if(alive)requestAnimationFrame(loop);
+}
+function die(){
+ alive=false;best=Math.max(best,score);localStorage.best=best;
+ x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,380,420);
+ x.fillStyle='#fff';x.textAlign='center';x.font='bold 36px sans-serif';
+ x.fillText('GAME OVER 😅',190,180);
+ x.font='24px sans-serif';x.fillText('Score: '+score+'  Best: '+best,190,225);
+ x.fillText('ආයෙ PLAY ඔබපන්',190,270);x.textAlign='left';
+}
+x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';
+x.fillText('PLAY ඔබලා tap කරලා පනින්න 👆',190,210);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
